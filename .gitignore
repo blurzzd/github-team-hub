@@ -25,3 +25,6 @@ coverage/
 .DS_Store
 Thumbs.db
 *.tsbuildinfo
+
+# Standalone export bundle
+github-team-hub-standalone/
