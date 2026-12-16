@@ -1,0 +1,25 @@
+{
+  "name": "github-team-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cross-platform desktop collaboration platform for developer teams powered by Tauri 2, React, Cloudflare Workers, and Supabase.",
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:desktop": "npm run dev --workspace=@gth/desktop",
+    "dev:tauri": "npm run tauri:dev --workspace=@gth/desktop",
+    "dev:api": "npm run dev --workspace=@gth/api",
+    "build": "npm run build --workspace=@gth/types && npm run build --workspace=@gth/shared && npm run build --workspace=@gth/desktop && npm run build --workspace=@gth/api",
+    "typecheck": "npm run typecheck --workspace=@gth/types && npm run typecheck --workspace=@gth/shared && npm run typecheck --workspace=@gth/api && npm run typecheck --workspace=@gth/desktop",
+    "test": "npm run test --workspace=@gth/shared && npm run test --workspace=@gth/api && npm run test --workspace=@gth/desktop",
+    "test:rust": "cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml",
+    "lint": "npm run typecheck"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}

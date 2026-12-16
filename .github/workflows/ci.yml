@@ -1,0 +1,65 @@
+name: CI & Cross-Platform Desktop Builds
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  typecheck-and-test:
+    name: TypeScript, Worker & Frontend Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build --workspace=@gth/types
+      - run: npm run build --workspace=@gth/shared
+      - run: npm run typecheck
+      - run: npm run test
+
+  rust-tests:
+    name: Rust Unit Tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+      - run: cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
+
+  build-desktop:
+    name: Tauri Native Build (${{ matrix.os }})
+    needs: [typecheck-and-test, rust-tests]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+      - run: npm ci
+      - run: npm run build --workspace=@gth/types
+      - run: npm run build --workspace=@gth/shared
+      - run: npm run tauri:build --workspace=@gth/desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: github-team-hub-${{ matrix.os }}
+          path: apps/desktop/src-tauri/target/release/bundle/**

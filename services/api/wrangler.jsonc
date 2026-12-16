@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "github-team-hub-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-16",
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.25
+    }
+  },
+  "vars": {
+    "ALLOWED_ORIGINS": "http://localhost:1420,http://127.0.0.1:1420,tauri://localhost,http://tauri.localhost",
+    "DESKTOP_REDIRECT_ALLOWLIST": "http://127.0.0.1,http://localhost,github-team-hub://",
+    "GITHUB_OAUTH_REDIRECT_URI": "http://127.0.0.1:8787/api/auth/github/callback"
+  },
+  "triggers": {
+    "crons": ["0 * * * *"]
+  }
+}
